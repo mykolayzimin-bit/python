@@ -1,0 +1,186 @@
+"""
+Interactive AVL Tree Visualization
+==================================
+
+Що вміє:
+- вставка з покроковим виводом
+- балансування (AVL rotations)
+- візуалізація дерева після кожного кроку
+"""
+
+# ============================================================
+# NODE
+# ============================================================
+
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+        self.height = 1
+
+
+# ============================================================
+# AVL TREE WITH STEPS
+# ============================================================
+
+class AVLTree:
+
+    # -----------------------------
+    # Utility: height
+    # -----------------------------
+    def height(self, node):
+        return node.height if node else 0
+
+    # -----------------------------
+    # Update height
+    # -----------------------------
+    def update_height(self, node):
+        node.height = 1 + max(
+            self.height(node.left),
+            self.height(node.right)
+        )
+
+    # -----------------------------
+    # Balance factor
+    # -----------------------------
+    def balance(self, node):
+        return self.height(node.left) - self.height(node.right) if node else 0
+
+    # ============================================================
+    # VISUALIZATION
+    # ============================================================
+
+    def print_tree(self, node, level=0, prefix="Root: "):
+        if node:
+            print(" " * (level * 4) + prefix + str(node.value))
+            if node.left or node.right:
+                self.print_tree(node.left, level + 1, "L--- ")
+                self.print_tree(node.right, level + 1, "R--- ")
+
+    # ============================================================
+    # ROTATIONS
+    # ============================================================
+
+    def rotate_right(self, y):
+        print("\n🔄 RIGHT ROTATION at", y.value)
+
+        x = y.left
+        T2 = x.right
+
+        x.right = y
+        y.left = T2
+
+        self.update_height(y)
+        self.update_height(x)
+
+        return x
+
+    def rotate_left(self, x):
+        print("\n🔄 LEFT ROTATION at", x.value)
+
+        y = x.right
+        T2 = y.left
+
+        y.left = x
+        x.right = T2
+
+        self.update_height(x)
+        self.update_height(y)
+
+        return y
+
+    # ============================================================
+    # INSERT WITH STEPS
+    # ============================================================
+
+    def insert(self, node, value):
+
+        print(f"\n➡️ Insert: {value}")
+
+        if not node:
+            print(f"   ✔ Create node {value}")
+            return Node(value)
+
+        if value < node.value:
+            print(f"   go LEFT from {node.value}")
+            node.left = self.insert(node.left, value)
+
+        else:
+            print(f"   go RIGHT from {node.value}")
+            node.right = self.insert(node.right, value)
+
+        self.update_height(node)
+
+        balance = self.balance(node)
+
+        print(f"   Node {node.value}, balance = {balance}")
+
+        # LL
+        if balance > 1 and value < node.left.value:
+            print("⚠️ LL case")
+            return self.rotate_right(node)
+
+        # RR
+        if balance < -1 and value > node.right.value:
+            print("⚠️ RR case")
+            return self.rotate_left(node)
+
+        # LR
+        if balance > 1 and value > node.left.value:
+            print("⚠️ LR case")
+            node.left = self.rotate_left(node.left)
+            return self.rotate_right(node)
+
+        # RL
+        if balance < -1 and value < node.right.value:
+            print("⚠️ RL case")
+            node.right = self.rotate_right(node.right)
+            return self.rotate_left(node)
+
+        return node
+
+
+# ============================================================
+# DEMO RUN
+# ============================================================
+
+tree = AVLTree()
+root = None
+
+values = [10, 20, 30, 40, 50, 25]
+
+for v in values:
+
+    root = tree.insert(root, v)
+
+    print("\n🌳 TREE STRUCTURE:")
+    tree.print_tree(root)
+
+    print("\n" + "=" * 40)
+
+
+# ============================================================
+# SEARCH (OPTIONAL DEMO)
+# ============================================================
+
+def search(node, value):
+
+    if not node:
+        print(f"{value} not found")
+        return False
+
+    print(f"At node {node.value}")
+
+    if node.value == value:
+        print("FOUND!")
+        return True
+
+    if value < node.value:
+        return search(node.left, value)
+
+    return search(node.right, value)
+
+
+print("\n🔍 SEARCH DEMO:")
+search(root, 25)
