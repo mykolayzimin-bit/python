@@ -24,7 +24,7 @@ c2.join()
 
 print(Counter.counter)
 
-Task 2
+# Task 2
 
 HOST = '127.0.0.1'  # Standard loop-back interface address (localhost)
 PORT = 65432        # Port to listen on (non-privileged ports are > 1023)
