@@ -24,37 +24,37 @@ c2.join()
 
 print(Counter.counter)
 
-# Task 2
+Task 2
 
-# HOST = '127.0.0.1'  # Standard loop-back interface address (localhost)
-# PORT = 65432        # Port to listen on (non-privileged ports are > 1023)
+HOST = '127.0.0.1'  # Standard loop-back interface address (localhost)
+PORT = 65432        # Port to listen on (non-privileged ports are > 1023)
 
-# def handle_client(conn, addr):
-#     print(f"[NEW CONNECTION] {addr} connected. Thread: {threading.current_thread().name}")
-#     with conn:
-#         while True:
-#             data = conn.recv(1024)
-#             if not data:
-#                 break
-#             print(f"[{addr}] sent: {data.decode('utf-8', errors='replace').strip()}")
-#             conn.sendall(data)
-#     print(f"[DISCONNECTED] {addr} disconnected.")
+def handle_client(conn, addr):
+    print(f"[NEW CONNECTION] {addr} connected. Thread: {threading.current_thread().name}")
+    with conn:
+        while True:
+            data = conn.recv(1024)
+            if not data:
+                break
+            print(f"[{addr}] sent: {data.decode('utf-8', errors='replace').strip()}")
+            conn.sendall(data)
+    print(f"[DISCONNECTED] {addr} disconnected.")
 
 
-# def start_server():
-#     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
-#         server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-#         server_socket.bind((HOST, PORT))
-#         server_socket.listen()
-#         print(f"TCP echo server is running on {HOST}:{PORT}...")
+def start_server():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
+        server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        server_socket.bind((HOST, PORT))
+        server_socket.listen()
+        print(f"TCP echo server is running on {HOST}:{PORT}...")
 
-#         while True:
-#             conn, addr = server_socket.accept()
-#             thread = threading.Thread(target=handle_client, args=(conn, addr), daemon=True)
-#             thread.start()
-#             print(f"[ACTIVE CONNECTIONS] {threading.active_count() - 1}")
+        while True:
+            conn, addr = server_socket.accept()
+            thread = threading.Thread(target=handle_client, args=(conn, addr), daemon=True)
+            thread.start()
+            print(f"[ACTIVE CONNECTIONS] {threading.active_count() - 1}")
             
-# start_server()
+start_server()
 
 # Task 3
 
